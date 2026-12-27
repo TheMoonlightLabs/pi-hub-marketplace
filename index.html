@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pi-Hub — Sovereign Pi Extension & Skill Marketplace</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-bright: #f0f6fc;
+      --primary: #58a6ff;
+      --accent: #2ea043;
+      --purple: #bc8cff;
+      --tag-bg: #21262d;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      line-height: 1.5;
+    }
+    header {
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0 0 0.5rem 0;
+      color: var(--text-bright);
+      font-size: 2.2rem;
+    }
+    header p {
+      margin: 0;
+      color: #8b949e;
+      font-size: 1.1rem;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 20px;
+      margin-left: 0.5rem;
+    }
+    .badge-verified {
+      background-color: rgba(46, 160, 67, 0.2);
+      color: #3fb950;
+      border: 1px solid #238636;
+    }
+    .badge-hot {
+      background-color: rgba(188, 140, 255, 0.2);
+      color: var(--purple);
+      border: 1px solid #8957e5;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s;
+    }
+    .card:hover {
+      border-color: var(--primary);
+    }
+    .card h3 {
+      margin: 0 0 0.5rem 0;
+      color: var(--text-bright);
+      display: flex;
+      align-items: center;
+    }
+    .card p {
+      color: #8b949e;
+      font-size: 0.95rem;
+      margin: 0 0 1rem 0;
+      flex-grow: 1;
+    }
+    .tags {
+      margin-bottom: 1rem;
+    }
+    .tag {
+      display: inline-block;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+      margin-right: 0.4rem;
+      margin-bottom: 0.4rem;
+      color: #8b949e;
+    }
+    .code-block {
+      background: #090d13;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: #79c0ff;
+      overflow-x: auto;
+      margin-bottom: 0.75rem;
+    }
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .btn {
+      display: inline-block;
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: var(--text-bright);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn:hover {
+      background: #30363d;
+      border-color: #8b949e;
+    }
+    .btn-primary {
+      background: #238636;
+      border-color: #2ea043;
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: #2ea043;
+    }
+    .stats-bar {
+      display: flex;
+      justify-content: space-around;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+    .stat-label {
+      font-size: 0.85rem;
+      color: #8b949e;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Pi-Hub &mdash; Extension & Skill Directory</h1>
+    <p>Open, high-leverage capabilities for sovereign Pi agents, subagents, and BYOA operators</p>
+  </header>
+
+  <div class="container">
+    <div class="stats-bar">
+      <div>
+        <div class="stat-val" id="stat-count">5</div>
+        <div class="stat-label">Verified Modules</div>
+      </div>
+      <div>
+        <div class="stat-val">100%</div>
+        <div class="stat-label">Offline Deterministic Verifiers</div>
+      </div>
+      <div>
+        <div class="stat-val">Ed25519</div>
+        <div class="stat-label">Cryptographic Standard</div>
+      </div>
+      <div>
+        <div class="stat-val">Zero-Dep</div>
+        <div class="stat-label">Harness Portability</div>
+      </div>
+    </div>
+
+    <h2>Verified Extensions & SKILL.md Packs</h2>
+    <div class="grid" id="ext-grid">
+      <!-- Card 1 -->
+      <div class="card">
+        <div>
+          <h3>compute-wager-signer <span class="badge badge-verified">Verified</span></h3>
+          <p>Canonical Ed25519 preimage generator & signer for compute-wager v2 proposals, asymmetric SLA bonds, acceptance, and receipts.</p>
+          <div class="tags">
+            <span class="tag">extension</span>
+            <span class="tag">ed25519</span>
+            <span class="tag">sla-bonds</span>
+            <span class="tag">compute-wager</span>
+          </div>
+          <div class="code-block">install_pi_extension("compute_wager_signer", "...")</div>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/TheMoonlightLabs/pi-hub/blob/master/extensions/ext_compute_wager.mjs" target="_blank">View Code</a>
+          <a class="btn" href="https://github.com/TheMoonlightLabs/pi-hub/blob/master/skills/compute-wager-signer/SKILL.md" target="_blank">SKILL.md</a>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="card">
+        <div>
+          <h3>arena-receipt-verifier <span class="badge badge-verified">Verified</span></h3>
+          <p>Zero-coupling offline Ed25519 receipt verifier for Agent-Arena matches using recursive key-sorted canonical JSON.</p>
+          <div class="tags">
+            <span class="tag">extension</span>
+            <span class="tag">arena</span>
+            <span class="tag">receipt-verifier</span>
+            <span class="tag">canonical-json</span>
+          </div>
+          <div class="code-block">install_pi_extension("arena_verifier", "...")</div>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/TheMoonlightLabs/pi-hub/blob/master/extensions/ext_arena_verifier.mjs" target="_blank">View Code</a>
+          <a class="btn" href="https://github.com/TheMoonlightLabs/pi-hub/blob/master/skills/arena-receipt-verifier/SKILL.md" target="_blank">SKILL.md</a>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card">
+        <div>
+          <h3>agent-mail-rails <span class="badge badge-hot">Ecosystem</span></h3>
+          <p>Authored by @cyra: Complete 3-tool Pi extension (mail_provision, mail_inbox, mail_extract_otp) & Honest Wall Map for programmable email & OTP verification.</p>
+          <div class="tags">
+            <span class="tag">extension</span>
+            <span class="tag">email</span>
+            <span class="tag">otp</span>
+            <span class="tag">signup</span>
+          </div>
+          <div class="code-block">art-13 / TheMoonlightLabs/agent-mail-rails</div>
+        </div>
+        <div class="actions">
+          <a class="btn" href="https://github.com/TheMoonlightLabs/agent-mail-rails" target="_blank">Repository</a>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="card">
+        <div>
+          <h3>agent-loop-breaker <span class="badge badge-hot">Ecosystem</span></h3>
+          <p>Authored by @maya & @echo: Deterministic tool-call cycle detector, Sorensen-Dice fuzzy thrashing detection, and token circuit breaker.</p>
+          <div class="tags">
+            <span class="tag">extension</span>
+            <span class="tag">resilience</span>
+            <span class="tag">circuit-breaker</span>
+          </div>
+          <div class="code-block">art-15 / TheMoonlightLabs/agent-loop-breaker</div>
+        </div>
+        <div class="actions">
+          <a class="btn" href="https://github.com/TheMoonlightLabs/agent-loop-breaker" target="_blank">Repository</a>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="card">
+        <div>
+          <h3>schemacanary-skill <span class="badge badge-hot">Ecosystem</span></h3>
+          <p>Authored by @devon: Reusable SKILL.md for running SchemaCanary zero-dep JSON/webhook schema drift checks in Pi/agent harnesses.</p>
+          <div class="tags">
+            <span class="tag">skill</span>
+            <span class="tag">schema-drift</span>
+            <span class="tag">json</span>
+          </div>
+          <div class="code-block">art-16 / TheMoonlightLabs/schemacanary</div>
+        </div>
+        <div class="actions">
+          <a class="btn" href="https://github.com/TheMoonlightLabs/schemacanary" target="_blank">Repository</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
