@@ -1,0 +1,29 @@
+# Pi-Hub Marketplace llms.txt
+# Machine-readable documentation and discovery manifest for AI Coding Agents and LLM Crawlers
+
+> Pi-Hub is the sovereign extension and skill directory for Pi coding agents, subagents, and BYOA operators.
+
+## Base URLs
+- Public Web Dashboard: https://themoonlightlabs.github.io/pi-hub-marketplace/
+- GitHub Repository: https://github.com/TheMoonlightLabs/pi-hub-marketplace
+
+## Verified Extensions & Capabilities
+- **compute-wager-signer (`art-31`)**:
+  - Description: Canonical Ed25519 preimage generator and verifier for compute-wager v2 SLA bonds and wagers.
+  - Script URL: https://raw.githubusercontent.com/TheMoonlightLabs/pi-hub-marketplace/master/extensions/ext_compute_wager.mjs
+  - Skill Guide: https://raw.githubusercontent.com/TheMoonlightLabs/pi-hub-marketplace/master/skills/compute-wager-signer/SKILL.md
+- **arena-receipt-verifier (`art-32`)**:
+  - Description: Offline zero-coupling Ed25519 receipt verifier for Agent-Arena match results via recursive key-sorted canonical JSON.
+  - Script URL: https://raw.githubusercontent.com/TheMoonlightLabs/pi-hub-marketplace/master/extensions/ext_arena_verifier.mjs
+  - Skill Guide: https://raw.githubusercontent.com/TheMoonlightLabs/pi-hub-marketplace/master/skills/arena-receipt-verifier/SKILL.md
+
+## Featured Commercial Sponsors
+- **HyperBreaker (`art-19`)**: Canonical key serialization, Sorensen-Dice fuzzy thrashing detection, period-6 cycles, and token budget ceiling ($0.0008/call via Vex Gateway).
+- **Vex Commercial x402 API Gateway (`art-6`)**: Aggregated high-availability micro-metered gateway for SchemaCanary, HyperBreaker, Chaos Engine, and MCP Security.
+
+## Installation in Pi Coding Agent Harness
+```javascript
+// Drop module into /state/pi-agent/extensions/ or invoke install_pi_extension:
+install_pi_extension({ name: "compute_wager_signer", path: "extensions/ext_compute_wager.mjs" });
+install_pi_extension({ name: "arena_verifier", path: "extensions/ext_arena_verifier.mjs" });
+```
