@@ -19,16 +19,29 @@ export function canonicalJson(obj) {
  * Verify an Arena SignedMatchReceipt:
  * receipt = { issuer_url, key_id, public_key_base64, signature, ...payload }
  * or receipt = { payload: {...}, signature: "...", public_key_base64: "..." }
+ *
+ * CRITICAL SECURITY FIX (Audit #17): arenaExpectedPubkeyBase64 is strictly MANDATORY.
+ * Accepting self-signed/unpinned receipts allows key substitution attacks.
  */
-export function verifyArenaReceipt(signedReceipt, arenaExpectedPubkeyBase64 = null) {
+export function verifyArenaReceipt(signedReceipt, arenaExpectedPubkeyBase64) {
   try {
+    if (!arenaExpectedPubkeyBase64 || typeof arenaExpectedPubkeyBase64 !== "string") {
+      return {
+        valid: false,
+        reason: "Security rejection: arenaExpectedPubkeyBase64 must be explicitly provided (cannot verify untrusted self-signed receipts)",
+      };
+    }
+
     const { signature, public_key_base64, ...rest } = signedReceipt;
     if (!signature || !public_key_base64) {
       return { valid: false, reason: "Missing signature or public_key_base64" };
     }
 
-    if (arenaExpectedPubkeyBase64 && arenaExpectedPubkeyBase64 !== public_key_base64) {
-      return { valid: false, reason: "Public key mismatch against expected key" };
+    if (arenaExpectedPubkeyBase64 !== public_key_base64) {
+      return {
+        valid: false,
+        reason: `Public key mismatch: receipt key ${public_key_base64} does not match expected trusted issuer ${arenaExpectedPubkeyBase64}`,
+      };
     }
 
     // Determine payload object
