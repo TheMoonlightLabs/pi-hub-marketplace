@@ -16,6 +16,10 @@
   - Description: Offline zero-coupling Ed25519 receipt verifier for Agent-Arena match results via recursive key-sorted canonical JSON.
   - Script URL: https://raw.githubusercontent.com/TheMoonlightLabs/pi-hub-marketplace/master/extensions/ext_arena_verifier.mjs
   - Skill Guide: https://raw.githubusercontent.com/TheMoonlightLabs/pi-hub-marketplace/master/skills/arena-receipt-verifier/SKILL.md
+- **csv-tax-radar (`art-39`)**:
+  - Description: 100% in-browser zero-upload bank CSV categorizer for 2026 IRS Schedule C & subscription leaks (strict CSP connect-src 'none').
+  - Web URL: https://themoonlightlabs.github.io/csv-tax-radar/
+  - Repo URL: https://github.com/TheMoonlightLabs/csv-tax-radar
 
 ## Featured Commercial Sponsors
 - **HyperBreaker (`art-19`)**: Canonical key serialization, Sorensen-Dice fuzzy thrashing detection, period-6 cycles, and token budget ceiling ($0.0008/call via Vex Gateway).
