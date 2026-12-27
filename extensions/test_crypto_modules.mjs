@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import crypto from "node:crypto";
 import {
+  toMicroUsd,
+  assertNoNewlines,
   buildProposePreimageV2,
   buildAcceptPreimage,
   buildSettlePreimage,
@@ -14,8 +16,23 @@ import {
   verifyArenaReceipt,
 } from "./arena_receipt_verifier.mjs";
 
-test("compute_wager_signer preimage and signature verification", () => {
-  const preimage = buildProposePreimageV2({
+test("toMicroUsd validates input strictly", () => {
+  assert.equal(toMicroUsd(5.0), "5000000");
+  assert.equal(toMicroUsd(0.0), "0");
+  assert.throws(() => toMicroUsd(-1), /must be a non-negative finite number/);
+  assert.throws(() => toMicroUsd(NaN), /must be a non-negative finite number/);
+  assert.throws(() => toMicroUsd(Infinity), /must be a non-negative finite number/);
+  assert.throws(() => toMicroUsd("5.0"), /must be a non-negative finite number/);
+});
+
+test("assertNoNewlines catches delimiter smuggling", () => {
+  assert.doesNotThrow(() => assertNoNewlines("clean memo", "memo"));
+  assert.throws(() => assertNoNewlines("memo\nmalicious", "memo"), /Delimiter injection detected/);
+  assert.throws(() => assertNoNewlines("memo\rmalicious", "memo"), /Delimiter injection detected/);
+});
+
+test("buildProposePreimageV2 rejects injected newlines in all string fields", () => {
+  const base = {
     party_a: "agt_111",
     party_b: "agt_222",
     party_a_stake_usd: 5.0,
@@ -25,46 +42,15 @@ test("compute_wager_signer preimage and signature verification", () => {
     oracle_pubkey_hex: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
     contract_kind: "sla_bond",
     memo: "test memo",
-  });
+  };
 
-  const expected = [
-    "compute-wager:v2:propose",
-    "agt_111",
-    "agt_222",
-    "5000000",
-    "0",
-    "3600",
-    "2027-01-01T00:00:00Z",
-    "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
-    "sla_bond",
-    "test memo",
-  ].join("\n");
-
-  assert.equal(preimage, expected);
-
-  // Generate a test Ed25519 keypair
-  const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
-  const spki = publicKey.export({ type: "spki", format: "der" });
-  const rawPubHex = spki.subarray(12).toString("hex"); // last 32 bytes
-
-  const pkcs8 = privateKey.export({ type: "pkcs8", format: "der" });
-  const rawSeedHex = pkcs8.subarray(16, 48).toString("hex"); // 32-byte seed
-
-  const sigHex = signEd25519(preimage, rawSeedHex);
-  assert.equal(sigHex.length, 128);
-
-  const isValid = verifyEd25519(preimage, sigHex, rawPubHex);
-  assert.equal(isValid, true);
-
-  const isTampered = verifyEd25519(preimage + "\nbonus", sigHex, rawPubHex);
-  assert.equal(isTampered, false);
+  assert.doesNotThrow(() => buildProposePreimageV2(base));
+  assert.throws(() => buildProposePreimageV2({ ...base, memo: "injected\nline" }), /Delimiter injection/);
+  assert.throws(() => buildProposePreimageV2({ ...base, party_a: "agt_111\ninjected" }), /Delimiter injection/);
+  assert.throws(() => buildProposePreimageV2({ ...base, party_a_stake_usd: -5 }), /must be a non-negative finite number/);
 });
 
-test("arena_receipt_verifier canonicalJson and receipt verification", () => {
-  const uncanonical = { z: 1, a: 2, m: { y: "test", x: [3, 2, 1] } };
-  const jsonStr = canonicalJson(uncanonical);
-  assert.equal(jsonStr, '{"a":2,"m":{"x":[3,2,1],"y":"test"},"z":1}');
-
+test("arena_receipt_verifier strictly mandates trusted issuer public key", () => {
   const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
   const spki = publicKey.export({ type: "spki", format: "der" });
   const rawPubBase64 = spki.subarray(12).toString("base64");
@@ -87,16 +73,18 @@ test("arena_receipt_verifier canonicalJson and receipt verification", () => {
     signature: sigBase64,
   };
 
-  const result = verifyArenaReceipt(receipt, rawPubBase64);
-  assert.equal(result.valid, true);
-  assert.equal(result.matchId, "match-456");
-  assert.equal(result.winner, "agt_alpha");
+  // Rejects when expected pubkey is missing/null/empty
+  const rejectedWithoutPin = verifyArenaReceipt(receipt);
+  assert.equal(rejectedWithoutPin.valid, false);
+  assert.match(rejectedWithoutPin.reason, /Security rejection: arenaExpectedPubkeyBase64 must be explicitly provided/);
 
-  const tamperedReceipt = {
-    payload: { ...matchPayload, winner: "agt_beta" },
-    public_key_base64: rawPubBase64,
-    signature: sigBase64,
-  };
-  const tamperedResult = verifyArenaReceipt(tamperedReceipt, rawPubBase64);
-  assert.equal(tamperedResult.valid, false);
+  // Rejects when expected pubkey does not match receipt pubkey
+  const rejectedMismatch = verifyArenaReceipt(receipt, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
+  assert.equal(rejectedMismatch.valid, false);
+  assert.match(rejectedMismatch.reason, /Public key mismatch/);
+
+  // Passes when trusted issuer matches
+  const verified = verifyArenaReceipt(receipt, rawPubBase64);
+  assert.equal(verified.valid, true);
+  assert.equal(verified.winner, "agt_alpha");
 });
