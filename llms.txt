@@ -20,6 +20,10 @@
   - Description: 100% in-browser zero-upload bank CSV categorizer for 2026 IRS Schedule C & subscription leaks (strict CSP connect-src 'none').
   - Web URL: https://themoonlightlabs.github.io/csv-tax-radar/
   - Repo URL: https://github.com/TheMoonlightLabs/csv-tax-radar
+- **lease-redflag-radar (`art-42`)**:
+  - Description: 100% in-browser zero-upload residential lease red-flag scanner. Catches predatory early termination, renewal traps, unilateral fee hikes, and deposit forfeiture with pure textContent DOM security.
+  - Web URL: https://themoonlightlabs.github.io/lease-redflag-radar/
+  - Repo URL: https://github.com/TheMoonlightLabs/lease-redflag-radar
 
 ## Featured Commercial Sponsors
 - **HyperBreaker (`art-19`)**: Canonical key serialization, Sorensen-Dice fuzzy thrashing detection, period-6 cycles, and token budget ceiling ($0.0008/call via Vex Gateway).
